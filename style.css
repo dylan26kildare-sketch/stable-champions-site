@@ -24,3 +24,29 @@
 .race-results p{font-size:11px;line-height:1.6;color:#d5ddd4;margin:15px 0}
 .replay-button{margin-top:4px}
 @media(max-width:500px){.race-viewer{padding:20px 13px;margin-top:-22px}.race-heading h2{font-size:25px}.lane-name{width:83px;font-size:8px}.race-lane{gap:5px}.runner{font-size:21px}.race-status{font-size:7px;padding:8px}}
+
+
+/* Training ground simulation */
+.training-viewer{margin:-32px 0 60px;padding:30px;background:#f0f0e8;border:1px solid #dfe3d8;color:#17231f;overflow:hidden}
+.training-heading{display:flex;align-items:start;justify-content:space-between;gap:15px;margin-bottom:20px}
+.training-heading h2{font:700 30px 'Playfair Display',serif;margin:0 0 5px}
+.training-subtitle{font-size:11px;color:#69736c;margin:0}
+.training-status{font-size:8px;letter-spacing:1.2px;font-weight:800;color:#36533e;border:1px solid #c7d1bd;padding:9px 10px;white-space:nowrap}
+.training-scene{height:190px;position:relative;overflow:hidden;background:linear-gradient(#c6d4c3 0%,#e4d8b9 70%,#718667 70%,#536b4d 100%)}
+.training-sky{position:absolute;width:70px;height:70px;border-radius:50%;background:#f2e2b9;top:22px;right:16%;opacity:.9}
+.training-hill{position:absolute;width:120%;height:85px;bottom:35px;left:-10%;border-radius:50% 50% 0 0;background:#8b9b75}
+.training-track{position:absolute;bottom:15px;left:0;right:0;height:70px;background:#b7a17c;border-top:5px solid #e0d2b3;border-bottom:5px solid #e0d2b3}
+.training-marker{position:absolute;right:8%;top:5px;font-size:24px}
+.training-horse{position:absolute;left:7%;top:12px;font-size:36px;transform:scaleX(-1);transition:left 5s ease-in-out;filter:drop-shadow(1px 3px 1px #17231f55)}
+.training-horse.training-gallop{left:42%}
+.training-horse.training-sprint{left:73%}
+.training-ground-line{position:absolute;bottom:0;left:0;right:0;height:15px;background:#536b4d}
+.training-commentary{font:600 14px 'Playfair Display',serif;padding:17px 2px;color:#36513b;min-height:55px}
+.training-progress{height:5px;background:#d9dfd2;overflow:hidden}
+.training-progress span{display:block;width:0;height:100%;background:#718e68;transition:width .4s}
+.training-result{margin-top:17px;padding:17px;background:#fff;border-left:3px solid #81976e}
+.training-result strong{font:600 18px 'Playfair Display',serif}
+.training-result p{font-size:12px;font-weight:700;color:#486544;margin:7px 0}
+.training-result span{font-size:11px;color:#69736c}
+.action-buttons button:disabled{opacity:.5;cursor:wait;transform:none}
+@media(max-width:500px){.training-viewer{padding:20px 14px;margin-top:-22px}.training-heading h2{font-size:25px}.training-scene{height:165px}}
