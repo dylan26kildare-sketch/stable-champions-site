@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b18">
+  <meta name="description" content="Build your stable, train champions and make racing history in Stable Champions.">
+  <title>Stable Champions — Build a legacy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Stable Champions home">
+        <span class="brand-mark">SC</span>
+        <span><strong>STABLE</strong><small>CHAMPIONS</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="#stable">My stable</a>
+        <a href="#racecourse">Racecourse</a>
+        <a href="#training">Training</a>
+      </nav>
+      <div class="season-pill"><span class="live-dot"></span> SEASON 1 <b>·</b> DAY 04</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> YOUR STORY STARTS HERE</p>
+          <h1>Every legend<br>starts <em>somewhere.</em></h1>
+          <p class="hero-text">Build your stable. Find your champion. Make racing history.</p>
+          <a class="primary-button" href="#stable">ENTER YOUR STABLE <span>↗</span></a>
+        </div>
+        <div class="hero-art" role="img" aria-label="Illustration of a racehorse running at sunset">
+          <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+          <div class="horse-silhouette">♞</div>
+          <div class="hero-caption"><span>01 / THE JOURNEY</span><span>EST. 2026</span></div>
+        </div>
+      </section>
+
+      <section class="welcome-row" id="stable">
+        <div><p class="eyebrow">YOUR HEADQUARTERS</p><h2>The Stable</h2><p class="muted">A small beginning. A big ambition.</p></div>
+        <div class="yard-status"><span class="status-icon">✦</span><span><b>YOUR YARD</b><small>2 horses · 1 ambition</small></span></div>
+      </section>
+
+      <section class="stat-grid" aria-label="Stable overview">
+        <article class="stat-card"><span class="stat-label">STABLE FUNDS</span><strong>£12,500</strong><small>Starting balance</small></article>
+        <article class="stat-card"><span class="stat-label">REPUTATION</span><strong>Rookie</strong><small>Your journey begins</small></article>
+        <article class="stat-card"><span class="stat-label">CAREER WINS</span><strong id="career-wins">0</strong><small>Races won</small></article>
+        <article class="stat-card"><span class="stat-label">NEXT MEETING</span><strong>Newmarket</strong><small>Maiden · 6 furlongs</small></article>
+      </section>
+
+      <section class="section-heading" id="training">
+        <div><p class="eyebrow">MEET YOUR TEAM</p><h2>Your horses</h2></div>
+        <span class="section-note">SELECT A HORSE TO MANAGE</span>
+      </section>
+
+      <section class="horse-grid" id="horse-list">
+        <article class="horse-card selected" data-horse="comet">
+          <div class="horse-image horse-one"><span class="horse-number">01</span><span class="horse-breed">THOROUGHBRED</span><div class="horse-emoji">🐎</div></div>
+          <div class="horse-info"><div class="horse-title"><div><h3>Midnight Comet</h3><p>3 years · Colt · Bay</p></div><span class="rating">⭐ 68</span></div>
+            <div class="horse-bars"><label>FITNESS <b id="comet-fitness">72</b></label><div class="bar"><i id="comet-bar" style="width:72%"></i></div><label>ENERGY <b id="comet-energy">85</b></label><div class="bar energy"><i id="comet-energy-bar" style="width:85%"></i></div></div>
+            <button class="text-button manage-button" data-manage="comet">MANAGE HORSE <span>→</span></button>
+          </div>
+        </article>
+        <article class="horse-card" data-horse="willow">
+          <div class="horse-image horse-two"><span class="horse-number">02</span><span class="horse-breed">THOROUGHBRED</span><div class="horse-emoji">🐎</div></div>
+          <div class="horse-info"><div class="horse-title"><div><h3>Willow Grace</h3><p>4 years · Filly · Chestnut</p></div><span class="rating">⭐ 74</span></div>
+            <div class="horse-bars"><label>FITNESS <b id="willow-fitness">84</b></label><div class="bar"><i id="willow-bar" style="width:84%"></i></div><label>ENERGY <b id="willow-energy">68</b></label><div class="bar energy"><i id="willow-energy-bar" style="width:68%"></i></div></div>
+            <button class="text-button manage-button" data-manage="willow">MANAGE HORSE <span>→</span></button>
+          </div>
+        </article>
+      </section>
+
+      <section class="action-panel" id="racecourse">
+        <div class="action-copy"><p class="eyebrow">THE NEXT CHAPTER</p><h2 id="selected-name">Midnight Comet</h2><p id="selected-description">Your young colt is ready to make his mark. Build fitness with a training session, or take a chance on the racecourse.</p><div class="selected-meta"><span>🏇 <b id="selected-energy">85</b> energy</span><span>✦ <b id="selected-fitness">72</b> fitness</span></div></div>
+        <div class="action-buttons"><button class="secondary-button" id="train-button">TRAIN HORSE <span>↗</span></button><button class="primary-button" id="race-button">ENTER A RACE <span>↗</span></button></div>
+        <p class="action-feedback" id="feedback" aria-live="polite">Choose your strategy. Your stable, your legacy.</p>
+      </section>
+    </main>
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark">SC</span><span><strong>STABLE</strong><small>CHAMPIONS</small></span></a><span>THE RACE TO GREATNESS STARTS HERE.</span><span>© 2026 STABLE CHAMPIONS · EARLY PROTOTYPE</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
