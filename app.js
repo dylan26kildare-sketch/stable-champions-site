@@ -74,8 +74,6 @@ function showTraining(horseName) {
         { duration: 6500, easing: "ease-in-out", fill: "forwards" }
       );
     }
-    if (delay === 2100) $("training-horse").classList.add("training-gallop");
-    if (delay === 3900) $("training-horse").classList.add("training-sprint");
   }, delay));
   window.setTimeout(() => {
     if (!$("training-result")) return;
