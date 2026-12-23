@@ -3,7 +3,9 @@ const horses = {
   willow: { name: "Willow Grace", fitness: 84, energy: 68, wins: 0, rating: 74 }
 };
 let selected = "comet";
+let lastRace = null;
 const $ = id => document.getElementById(id);
+
 function render() {
   const horse = horses[selected];
   $("selected-name").textContent = horse.name;
@@ -21,12 +23,14 @@ function render() {
   }
   $("career-wins").textContent = Object.values(horses).reduce((sum, h) => sum + h.wins, 0);
 }
+
 document.querySelectorAll("[data-manage]").forEach(button => button.addEventListener("click", () => {
   selected = button.dataset.manage;
   $("feedback").textContent = horses[selected].name + " selected. Your next decision is yours.";
   render();
   $("racecourse").scrollIntoView({ behavior: "smooth", block: "center" });
 }));
+
 $("train-button").addEventListener("click", () => {
   const horse = horses[selected];
   if (horse.energy < 15) {
@@ -38,6 +42,56 @@ $("train-button").addEventListener("click", () => {
   $("feedback").textContent = "Good work! " + horse.name + " gained fitness. Training used 15 energy.";
   render();
 });
+
+function showRace(runners, playerName) {
+  let panel = $("race-viewer");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "race-viewer";
+    panel.className = "race-viewer";
+    $("racecourse").insertAdjacentElement("afterend", panel);
+  }
+  panel.innerHTML = `
+    <div class="race-heading">
+      <div><p class="eyebrow">LIVE FROM NEWMARKET</p><h2>The Maiden Stakes</h2><p class="race-subtitle">6 furlongs · Good to firm · Watch the race unfold</p></div>
+      <span class="race-status" id="race-status">AT THE START</span>
+    </div>
+    <div class="race-track" id="race-track">
+      <div class="track-labels"><span>START</span><span>HOME STRAIGHT</span><span>FINISH</span></div>
+      ${runners.map((runner, index) => `
+        <div class="race-lane">
+          <span class="lane-number">${index + 1}</span>
+          <span class="lane-name">${runner.name}</span>
+          <div class="lane-running"><span class="runner" id="runner-${index}" style="--runner-time:${(5.6 - runner.score / 100 * 1.7).toFixed(2)}s">🏇</span></div>
+        </div>`).join("")}
+    </div>
+    <div class="race-commentary" id="race-commentary">The runners are loading into the stalls…</div>
+    <div class="race-results" id="race-results" hidden></div>
+  `;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => {
+    $("race-status").textContent = "AND THEY'RE OFF!";
+    $("race-commentary").textContent = "The gates fly open! The field breaks away and the race is underway!";
+    runners.forEach((runner, index) => {
+      const element = $("runner-" + index);
+      element.style.left = "86%";
+      element.classList.add("running");
+    });
+  }, 500);
+  window.setTimeout(() => {
+    $("race-status").textContent = "PHOTO FINISH";
+    const winner = runners[0];
+    $("race-commentary").textContent = winner.name + " hits the line first! What a finish!";
+    $("race-results").hidden = false;
+    $("race-results").innerHTML = `
+      <h3>Official finishing order</h3>
+      <ol>${runners.map((runner, index) => `<li class="${runner.name === playerName ? "your-runner" : ""}"><span>${index + 1}. ${runner.name}</span><b>${index === 0 ? "WINNER" : index === 1 ? "2ND" : index === 2 ? "3RD" : "FINISHED"}</b></li>`).join("")}</ol>
+      <p>${winner.name === playerName ? "🏆 Your horse has won the Maiden Stakes! A fantastic performance." : playerName + (runners.findIndex(r => r.name === playerName) < 3 ? " has finished in the places. A promising run!" : " has finished outside the places. There's always another race.")}</p>
+      <button class="secondary-button replay-button" id="replay-race">WATCH RACE AGAIN ↻</button>`;
+    $("replay-race").addEventListener("click", () => showRace(runners, playerName));
+  }, 6500);
+}
+
 $("race-button").addEventListener("click", () => {
   const horse = horses[selected];
   if (horse.energy < 20) {
@@ -45,18 +99,28 @@ $("race-button").addEventListener("click", () => {
     return;
   }
   const form = horse.fitness * 0.55 + horse.energy * 0.3 + horse.rating * 0.15;
-  const roll = Math.random() * 35;
-  const score = form + roll;
+  const playerScore = form + Math.random() * 35;
+  const field = [
+    { name: horse.name, score: playerScore, player: true },
+    { name: "Silver Thunder", score: 57 + Math.random() * 38 },
+    { name: "Autumn Belle", score: 57 + Math.random() * 38 },
+    { name: "Royal Venture", score: 57 + Math.random() * 38 },
+    { name: "Golden Promise", score: 57 + Math.random() * 38 }
+  ].sort((a, b) => b.score - a.score);
   horse.energy = Math.max(0, horse.energy - 25);
-  if (score >= 85) {
+  const position = field.findIndex(runner => runner.player) + 1;
+  if (position === 1) {
     horse.wins += 1;
     horse.rating = Math.min(99, horse.rating + 2);
-    $("feedback").textContent = "🏆 VICTORY! " + horse.name + " has won the maiden race. Rating +2. A brilliant start!";
-  } else if (score >= 68) {
-    $("feedback").textContent = "A strong effort from " + horse.name + ", finishing in the places. Keep training for the next meeting.";
+    $("feedback").textContent = "🏆 VICTORY! " + horse.name + " wins the Maiden Stakes. Rating +2!";
+  } else if (position <= 3) {
+    $("feedback").textContent = "A strong effort! " + horse.name + " finishes " + (position === 2 ? "second" : "third") + " in the Maiden Stakes.";
   } else {
-    $("feedback").textContent = horse.name + " gave it a go but couldn't quite get there today. Rest and training will help.";
+    $("feedback").textContent = horse.name + " finishes " + position + "th today. Rest and training will help for next time.";
   }
+  lastRace = field;
   render();
+  showRace(field, horse.name);
 });
+
 render();
