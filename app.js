@@ -108,6 +108,7 @@ $("train-button").addEventListener("click", () => {
 });
 
 function showRace(runners, playerName) {
+  const laneRunners = [...runners].sort(() => Math.random() - 0.5);
   let panel = $("race-viewer");
   if (!panel) {
     panel = document.createElement("section");
@@ -122,7 +123,7 @@ function showRace(runners, playerName) {
     </div>
     <div class="race-track" id="race-track">
       <div class="track-labels"><span>START</span><span>HOME STRAIGHT</span><span>FINISH</span></div>
-      ${runners.map((runner, index) => `
+      ${laneRunners.map((runner, index) => `
         <div class="race-lane">
           <span class="lane-number">${index + 1}</span>
           <span class="lane-name">${runner.name}</span>
@@ -136,14 +137,16 @@ function showRace(runners, playerName) {
   window.setTimeout(() => {
     $("race-status").textContent = "AND THEY'RE OFF!";
     $("race-commentary").textContent = "The gates fly open! The field breaks away and the race is underway!";
-    runners.forEach((runner, index) => {
+    laneRunners.forEach((runner, index) => {
       const element = $("runner-" + index);
       element.style.left = "0%";
       element.classList.remove("running");
       if (element._raceAnimation) element._raceAnimation.cancel();
+      const finishingRank = runners.findIndex(r => r.name === runner.name);
+      const duration = 4300 + finishingRank * 430 + Math.random() * 180;
       element._raceAnimation = element.animate(
         [{ left: "0%" }, { left: "86%" }],
-        { duration: 5800, easing: "cubic-bezier(.12,.65,.2,1)", fill: "forwards" }
+        { duration, easing: "cubic-bezier(.12,.65,.2,1)", fill: "forwards" }
       );
     });
   }, 500);
@@ -158,7 +161,7 @@ function showRace(runners, playerName) {
       <p>${winner.name === playerName ? "🏆 Your horse has won the Maiden Stakes! A fantastic performance." : playerName + (runners.findIndex(r => r.name === playerName) < 3 ? " has finished in the places. A promising run!" : " has finished outside the places. There's always another race.")}</p>
       <button class="secondary-button replay-button" id="replay-race">WATCH RACE AGAIN ↻</button>`;
     $("replay-race").addEventListener("click", () => showRace(runners, playerName));
-  }, 6500);
+  }, 6900);
 }
 
 $("race-button").addEventListener("click", () => {
