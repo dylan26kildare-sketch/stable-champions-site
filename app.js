@@ -132,7 +132,7 @@ function showRace(runners, playerName) {
     $("race-commentary").textContent = "The gates fly open! The field breaks away and the race is underway!";
     runners.forEach((runner, index) => {
       const element = $("runner-" + index);
-      element.style.left = "86%";
+      element.style.left = "0%";
       element.classList.add("running");
     });
   }, 500);
