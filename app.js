@@ -66,6 +66,14 @@ function showTraining(horseName) {
     $("training-status").textContent = status;
     $("training-commentary").textContent = message.replaceAll("${horseName}", horseName);
     $("training-progress").style.width = Math.min(100, delay / 59) + "%";
+    if (delay === 500) {
+      const trainingHorse = $("training-horse");
+      if (trainingHorse._trainingAnimation) trainingHorse._trainingAnimation.cancel();
+      trainingHorse._trainingAnimation = trainingHorse.animate(
+        [{ left: "7%" }, { left: "73%" }],
+        { duration: 6500, easing: "ease-in-out", fill: "forwards" }
+      );
+    }
     if (delay === 2100) $("training-horse").classList.add("training-gallop");
     if (delay === 3900) $("training-horse").classList.add("training-sprint");
   }, delay));
@@ -133,7 +141,12 @@ function showRace(runners, playerName) {
     runners.forEach((runner, index) => {
       const element = $("runner-" + index);
       element.style.left = "0%";
-      element.classList.add("running");
+      element.classList.remove("running");
+      if (element._raceAnimation) element._raceAnimation.cancel();
+      element._raceAnimation = element.animate(
+        [{ left: "0%" }, { left: "86%" }],
+        { duration: 5800, easing: "cubic-bezier(.12,.65,.2,1)", fill: "forwards" }
+      );
     });
   }, 500);
   window.setTimeout(() => {
