@@ -109,6 +109,13 @@ $("train-button").addEventListener("click", () => {
 
 function showRace(runners, playerName) {
   const laneRunners = [...runners].sort(() => Math.random() - 0.5);
+  const lowestScore = Math.min(...runners.map(r => r.score));
+  const finishTimes = new Map();
+  runners.forEach(runner => {
+    finishTimes.set(runner.name, 12500 - (runner.score - lowestScore) * 35 + Math.random() * 300);
+  });
+  const officialOrder = [...runners].sort((a, b) => finishTimes.get(a.name) - finishTimes.get(b.name));
+  const longestRace = Math.max(...finishTimes.values());
   let panel = $("race-viewer");
   if (!panel) {
     panel = document.createElement("section");
@@ -118,8 +125,8 @@ function showRace(runners, playerName) {
   }
   panel.innerHTML = `
     <div class="race-heading">
-      <div><p class="eyebrow">LIVE FROM NEWMARKET</p><h2>The Maiden Stakes</h2><p class="race-subtitle">6 furlongs · Good to firm · Watch the race unfold</p></div>
-      <span class="race-status" id="race-status">AT THE START</span>
+      <div><p class="eyebrow">LIVE FROM NEWMARKET</p><h2>The Maiden Stakes</h2><p class="race-subtitle">6 furlongs · Good to firm · Hold your nerve — it's a long way home</p></div>
+      <span class="race-status" id="race-status">UNDER STARTER'S ORDERS</span>
     </div>
     <div class="race-track" id="race-track">
       <div class="track-labels"><span>START</span><span>HOME STRAIGHT</span><span>FINISH</span></div>
@@ -130,40 +137,57 @@ function showRace(runners, playerName) {
           <div class="lane-running"><span class="runner" id="runner-${index}">🏇</span></div>
         </div>`).join("")}
     </div>
-    <div class="race-commentary" id="race-commentary">The runners are loading into the stalls…</div>
+    <div class="race-commentary" id="race-commentary">The jockeys settle their mounts. The starter checks the field…</div>
     <div class="race-results" id="race-results" hidden></div>
   `;
   panel.scrollIntoView({ behavior: "smooth", block: "start" });
   window.setTimeout(() => {
+    if (!$("race-status")) return;
     $("race-status").textContent = "AND THEY'RE OFF!";
-    $("race-commentary").textContent = "The gates fly open! The field breaks away and the race is underway!";
+    $("race-commentary").textContent = "A clean break! The field surges away — but there's a long way to go.";
     laneRunners.forEach((runner, index) => {
       const element = $("runner-" + index);
       element.style.left = "0%";
-      element.classList.remove("running");
       if (element._raceAnimation) element._raceAnimation.cancel();
-      const finishingRank = runners.findIndex(r => r.name === runner.name);
-      const duration = 4300 + finishingRank * 430 + Math.random() * 180;
-      element._raceAnimation = element.animate(
-        [{ left: "0%" }, { left: "86%" }],
-        { duration, easing: "cubic-bezier(.12,.65,.2,1)", fill: "forwards" }
-      );
+      const duration = finishTimes.get(runner.name);
+      // Each horse has a different pace through the race. Early leaders can tire
+      // while closers make ground, so the pack can change order before the line.
+      const pace = Array.from({ length: 6 }, () => 0.72 + Math.random() * 0.62);
+      const total = pace.reduce((sum, value) => sum + value, 0);
+      let distance = 0;
+      const keyframes = [{ left: "0%", offset: 0 }];
+      pace.forEach((segment, i) => {
+        distance += segment / total;
+        keyframes.push({ left: (distance * 86).toFixed(2) + "%", offset: (i + 1) / pace.length });
+      });
+      keyframes[keyframes.length - 1].left = "86%";
+      element._raceAnimation = element.animate(keyframes, {
+        duration,
+        easing: "linear",
+        fill: "forwards"
+      });
     });
   }, 500);
   window.setTimeout(() => {
+    if (!$("race-results")) return;
     $("race-status").textContent = "PHOTO FINISH";
-    const winner = runners[0];
-    $("race-commentary").textContent = winner.name + " hits the line first! What a finish!";
+    const winner = officialOrder[0];
+    $("race-commentary").textContent = winner.name + " gets up to win! What a finish!";
     $("race-results").hidden = false;
     $("race-results").innerHTML = `
       <h3>Official finishing order</h3>
-      <ol>${runners.map((runner, index) => `<li class="${runner.name === playerName ? "your-runner" : ""}"><span>${index + 1}. ${runner.name}</span><b>${index === 0 ? "WINNER" : index === 1 ? "2ND" : index === 2 ? "3RD" : "FINISHED"}</b></li>`).join("")}</ol>
-      <p>${winner.name === playerName ? "🏆 Your horse has won the Maiden Stakes! A fantastic performance." : playerName + (runners.findIndex(r => r.name === playerName) < 3 ? " has finished in the places. A promising run!" : " has finished outside the places. There's always another race.")}</p>
+      <ol>${officialOrder.map((runner, index) => `<li class="${runner.name === playerName ? "your-runner" : ""}"><span>${index + 1}. ${runner.name}</span><b>${index === 0 ? "WINNER" : index === 1 ? "2ND" : index === 2 ? "3RD" : "FINISHED"}</b></li>`).join("")}</ol>
+      <p>${winner.name === playerName ? "🏆 Your horse has won the Maiden Stakes! A fantastic performance." : playerName + (officialOrder.findIndex(r => r.name === playerName) < 3 ? " has finished in the places. A promising run!" : " has finished outside the places. There's always another race.")}</p>
       <button class="secondary-button replay-button" id="replay-race">WATCH RACE AGAIN ↻</button>`;
     $("replay-race").addEventListener("click", () => showRace(runners, playerName));
-  }, 6900);
+  }, longestRace + 900);
+  window.setTimeout(() => {
+    if ($("race-status")) $("race-commentary").textContent = "Into the final furlong! They're tiring, but a late challenger is flying!";
+  }, 8500);
+  window.setTimeout(() => {
+    if ($("race-status")) $("race-commentary").textContent = "Here comes the line — a late surge! It's too close to call!";
+  }, 10500);
 }
-
 $("race-button").addEventListener("click", () => {
   const horse = horses[selected];
   if (trainingInProgress) return;
