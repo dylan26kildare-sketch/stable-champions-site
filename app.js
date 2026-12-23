@@ -3,7 +3,7 @@ const horses = {
   willow: { name: "Willow Grace", fitness: 84, energy: 68, wins: 0, rating: 74 }
 };
 let selected = "comet";
-let lastRace = null;
+let trainingInProgress = false;
 const $ = id => document.getElementById(id);
 
 function render() {
@@ -25,22 +25,80 @@ function render() {
 }
 
 document.querySelectorAll("[data-manage]").forEach(button => button.addEventListener("click", () => {
+  if (trainingInProgress) return;
   selected = button.dataset.manage;
   $("feedback").textContent = horses[selected].name + " selected. Your next decision is yours.";
   render();
   $("racecourse").scrollIntoView({ behavior: "smooth", block: "center" });
 }));
 
+function showTraining(horseName) {
+  let panel = $("training-viewer");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "training-viewer";
+    panel.className = "training-viewer";
+    $("racecourse").insertAdjacentElement("afterend", panel);
+  }
+  panel.innerHTML = `
+    <div class="training-heading">
+      <div><p class="eyebrow">DAILY WORKOUT</p><h2>Training ground</h2><p class="training-subtitle">${horseName} · Conditioning session</p></div>
+      <span class="training-status" id="training-status">WARMING UP</span>
+    </div>
+    <div class="training-scene">
+      <div class="training-sky"></div><div class="training-hill"></div>
+      <div class="training-track"><span class="training-marker">🏁</span><span class="training-horse" id="training-horse">🏇</span></div>
+      <div class="training-ground-line"></div>
+    </div>
+    <div class="training-commentary" id="training-commentary">The exercise rider brings ${horseName} onto the track for a gentle warm-up.</div>
+    <div class="training-progress"><span id="training-progress"></span></div>
+    <div class="training-result" id="training-result" hidden></div>
+  `;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  const phases = [
+    [500, "WARMING UP", "A relaxed trot to loosen the muscles and get the blood flowing."],
+    [2100, "BUILDING PACE", "The rider asks for more. ${horseName} lengthens the stride and finds a rhythm."],
+    [3900, "STRONG GALLOP", "${horseName} stretches out into a strong gallop down the training track!"],
+    [5900, "COOLING DOWN", "The pace eases. A steady cool-down brings the session to a close."]
+  ];
+  phases.forEach(([delay, status, message]) => window.setTimeout(() => {
+    if (!$("training-status")) return;
+    $("training-status").textContent = status;
+    $("training-commentary").textContent = message.replaceAll("${horseName}", horseName);
+    $("training-progress").style.width = Math.min(100, delay / 59) + "%";
+    if (delay === 2100) $("training-horse").classList.add("training-gallop");
+    if (delay === 3900) $("training-horse").classList.add("training-sprint");
+  }, delay));
+  window.setTimeout(() => {
+    if (!$("training-result")) return;
+    const horse = horses[selected];
+    horse.fitness = Math.min(100, horse.fitness + 7);
+    horse.energy = Math.max(0, horse.energy - 15);
+    trainingInProgress = false;
+    $("train-button").disabled = false;
+    $("race-button").disabled = false;
+    $("training-status").textContent = "SESSION COMPLETE";
+    $("training-progress").style.width = "100%";
+    $("training-commentary").textContent = "That's the session done. The horse is walked back to the stable to recover.";
+    $("training-result").hidden = false;
+    $("training-result").innerHTML = "<strong>Workout complete</strong><p>Fitness +7 · Energy -15</p><span>Recovery is important. Give " + horse.name + " time to rest before the next hard effort.</span>";
+    $("feedback").textContent = "Training complete! " + horse.name + " gained 7 fitness and used 15 energy.";
+    render();
+  }, 7600);
+}
+
 $("train-button").addEventListener("click", () => {
   const horse = horses[selected];
+  if (trainingInProgress) return;
   if (horse.energy < 15) {
     $("feedback").textContent = horse.name + " is too tired to train. Let them recover first.";
     return;
   }
-  horse.fitness = Math.min(100, horse.fitness + 7);
-  horse.energy = Math.max(0, horse.energy - 15);
-  $("feedback").textContent = "Good work! " + horse.name + " gained fitness. Training used 15 energy.";
-  render();
+  trainingInProgress = true;
+  $("train-button").disabled = true;
+  $("race-button").disabled = true;
+  $("feedback").textContent = horse.name + " has started a training session…";
+  showTraining(horse.name);
 });
 
 function showRace(runners, playerName) {
@@ -62,7 +120,7 @@ function showRace(runners, playerName) {
         <div class="race-lane">
           <span class="lane-number">${index + 1}</span>
           <span class="lane-name">${runner.name}</span>
-          <div class="lane-running"><span class="runner" id="runner-${index}" style="--runner-time:${(5.6 - runner.score / 100 * 1.7).toFixed(2)}s">🏇</span></div>
+          <div class="lane-running"><span class="runner" id="runner-${index}">🏇</span></div>
         </div>`).join("")}
     </div>
     <div class="race-commentary" id="race-commentary">The runners are loading into the stalls…</div>
@@ -94,6 +152,7 @@ function showRace(runners, playerName) {
 
 $("race-button").addEventListener("click", () => {
   const horse = horses[selected];
+  if (trainingInProgress) return;
   if (horse.energy < 20) {
     $("feedback").textContent = horse.name + " needs at least 20 energy before entering a race.";
     return;
@@ -118,7 +177,6 @@ $("race-button").addEventListener("click", () => {
   } else {
     $("feedback").textContent = horse.name + " finishes " + position + "th today. Rest and training will help for next time.";
   }
-  lastRace = field;
   render();
   showRace(field, horse.name);
 });
